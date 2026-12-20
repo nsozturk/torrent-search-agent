@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Engine BitTorrent Search CLI & SQLite WAL Archiving</title>
+  <meta name="description" content="Search Knaben v2, ApiBay, Torrents-CSV, and RuTor from one zero-dependency Python CLI with regex filtering and content-addressed SQLite WAL archiving.">
+  <link rel="canonical" href="https://nsozturk.github.io/torrent-search-agent/multi-engine-search.html">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Multi-Engine BitTorrent Search CLI & SQLite WAL Archiving">
+  <meta property="og:description" content="Search Knaben v2, ApiBay, Torrents-CSV, and RuTor from one zero-dependency Python CLI with regex filtering and content-addressed SQLite WAL archiving.">
+  <meta property="og:url" content="https://nsozturk.github.io/torrent-search-agent/multi-engine-search.html">
+  <meta property="og:image" content="https://nsozturk.github.io/torrent-search-agent/assets/banner.png">
+  <meta property="og:image:width" content="2560">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nsozturk.github.io/torrent-search-agent/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Multi-Engine BitTorrent Search CLI & SQLite WAL Archiving",
+      "item": "https://nsozturk.github.io/torrent-search-agent/multi-engine-search.html"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I disable SQLite archiving for quick one-off searches?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Pass --no-db to torrent-search search or torrent-search batch to skip creating a SQLite file."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How are duplicate results across engines merged?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Hits are keyed by uppercase 40-character infohash (or rutor:<id>), keeping the entry with the highest seeder count."
+      }
+    }
+  ]
+}
+  </script>
+  <style>
+    :root { --bg:#090d16; --card:#0f172a; --alt:#131c31; --border:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --cyan:#38bdf8; --accent:#8b5cf6; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; } a:hover { text-decoration:underline; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:12px 24px; background:rgba(9,13,22,.92); border-bottom:1px solid var(--border); position:sticky; top:0; }
+    header nav { display:flex; gap:14px; font-size:14px; flex-wrap:wrap; }
+    main { max-width:960px; margin:0 auto; padding:28px 24px 48px; }
+    .crumb { font-size:13px; color:var(--muted); margin-bottom:12px; }
+    h1 { font-size:30px; color:#f8fafc; margin:8px 0 12px; }
+    h2 { font-size:22px; color:#f8fafc; margin:28px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    h3 { font-size:17px; color:#f1f5f9; margin:16px 0 6px; }
+    pre { background:#060911; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; }
+    code { font-family:SFMono-Regular,Menlo,Monaco,Consolas,monospace; color:#c4b5fd; }
+    pre code { color:#e2e8f0; }
+    table { width:100%; border-collapse:collapse; margin:12px 0; background:var(--card); border:1px solid var(--border); }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); font-size:14px; }
+    th { background:var(--alt); color:#f8fafc; }
+    footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--border); font-size:13px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="./" style="color:#f8fafc;font-weight:800;">torrent-search-agent</a>
+    <nav>
+      <a href="./">Docs Home</a>
+      <a href="transmission-watchdog.html">Transmission Queue Watchdog</a><a href="ai-agent-skills.html">AI Agent Skills for Claude Code, Codex</a>
+      <a href="https://github.com/nsozturk/torrent-search-agent">GitHub</a>
+    </nav>
+  </header>
+  <main>
+    <div class="crumb"><a href="./">Home</a> / Multi-Engine BitTorrent Search CLI & SQLite WAL Archiving</div>
+    <h1>Multi-Engine BitTorrent Search CLI & Raw SQLite WAL Archiving</h1>
+    <p>Query four public BitTorrent indexes concurrently with zero API keys, deduplicate by uppercase infohash, and archive every raw response in SQLite WAL before parsing.</p>
+    
+<h2>Supported Public Endpoints</h2>
+<table>
+  <thead><tr><th>Engine</th><th>Flag</th><th>Endpoint</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Knaben v2 API</td><td><code>knaben</code></td><td><code>https://api.knaben.org/v2/search</code></td><td>JSON API, optional <code>--category</code></td></tr>
+    <tr><td>ApiBay JSON API</td><td><code>apibay</code></td><td><code>https://apibay.org/q.php</code></td><td>Skips <code>id=="0"</code> / zero hashes</td></tr>
+    <tr><td>Torrents-CSV API</td><td><code>torrents-csv</code></td><td><code>https://torrents-csv.com/service/search</code></td><td>JSON <code>infohash</code>, <code>size_bytes</code>, <code>seeders</code></td></tr>
+    <tr><td>RuTor HTML</td><td><code>rutor</code></td><td><code>https://rutor.info/search/0/&lt;cat&gt;/100/0/&lt;q&gt;</code></td><td>Optional HTML parser (<code>cat=0</code> all)</td></tr>
+  </tbody>
+</table>
+<h2>Precision Filtering &amp; Export</h2>
+<pre><code>torrent-search search "Debian 12" \
+  --engines knaben,apibay,torrents-csv \
+  --must '\bdebian\b' --must '\b12\b' \
+  --reject '\balpha\b' \
+  --min-seeders 2 --min-mb 200 \
+  --out-dir ./out/debian</code></pre>
+<p>Every exported <code>.torrent</code> file passes a bencode sanity check (<code>raw.startswith(b"d") and b"4:name" in raw</code>). After 5 consecutive misses on <code>itorrents.org</code>, a circuit breaker skips further lookups and emits tracker-enriched <code>.magnet.txt</code> files.</p>
+
+    <h2>FAQ</h2>
+    <h3>Can I disable SQLite archiving for quick one-off searches?</h3><p>Yes. Pass --no-db to torrent-search search or torrent-search batch to skip creating a SQLite file.</p><h3>How are duplicate results across engines merged?</h3><p>Hits are keyed by uppercase 40-character infohash (or rutor:<id>), keeping the entry with the highest seeder count.</p>
+    <footer>MIT License · Copyright (c) 2026 nsozturk · <a href="./">Back to Documentation Home</a></footer>
+  </main>
+</body>
+</html>

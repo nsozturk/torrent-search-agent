@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "torrent-search-agent"
+message: "If you use torrent-search-agent in your workflow or research, please cite it using this metadata."
+type: software
+authors:
+  - alias: nsozturk
+repository-code: "https://github.com/nsozturk/torrent-search-agent"
+url: "https://nsozturk.github.io/torrent-search-agent/"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-20"
+keywords:
+  - bittorrent
+  - torrent-search
+  - magnet-search
+  - transmission
+  - qbittorrent
+  - sqlite-wal
+  - ai-agent-skill
+abstract: "torrent-search-agent is a free, open-source, zero-dependency BitTorrent search CLI, tracker sync tool, Transmission queue watchdog, and AI agent skill for macOS, Linux, Windows."

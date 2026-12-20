@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>torrent-search-agent — BitTorrent Search CLI &amp; AI Agent</title>
+  <meta name="description" content="torrent-search-agent is a free, open-source, zero-dependency BitTorrent search CLI, tracker sync tool, Transmission queue watchdog, and AI agent skill for macOS, Linux, Windows.">
+  <link rel="canonical" href="https://nsozturk.github.io/torrent-search-agent/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="torrent-search-agent — BitTorrent Search CLI &amp; AI Agent">
+  <meta property="og:description" content="torrent-search-agent is a free, open-source, zero-dependency BitTorrent search CLI, tracker sync tool, Transmission queue watchdog, and AI agent skill for macOS, Linux, Windows.">
+  <meta property="og:url" content="https://nsozturk.github.io/torrent-search-agent/">
+  <meta property="og:site_name" content="torrent-search-agent">
+  <meta property="og:image" content="https://nsozturk.github.io/torrent-search-agent/assets/banner.png">
+  <meta property="og:image:width" content="2560">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="torrent-search-agent — BitTorrent Search CLI &amp; AI Agent">
+  <meta name="twitter:description" content="torrent-search-agent is a free, open-source, zero-dependency BitTorrent search CLI, tracker sync tool, Transmission queue watchdog, and AI agent skill for macOS, Linux, Windows.">
+  <meta name="twitter:image" content="https://nsozturk.github.io/torrent-search-agent/assets/banner.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "torrent-search-agent",
+  "operatingSystem": "macOS, Linux, Windows",
+  "applicationCategory": "DeveloperApplication",
+  "softwareVersion": "0.1.0",
+  "description": "torrent-search-agent is a free, open-source, zero-dependency BitTorrent search CLI, tracker sync tool, Transmission queue watchdog, and AI agent skill for macOS, Linux, Windows.",
+  "url": "https://nsozturk.github.io/torrent-search-agent/",
+  "codeRepository": "https://github.com/nsozturk/torrent-search-agent",
+  "downloadUrl": "https://github.com/nsozturk/torrent-search-agent/releases",
+  "license": "https://opensource.org/licenses/MIT",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does torrent-search-agent require external Python packages or Docker?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Core modules use only the Python 3.10+ standard library with zero external dependencies, no Docker daemon, and no API keys."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which public BitTorrent search engines are supported?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Knaben v2 JSON API, ApiBay JSON API, Torrents-CSV JSON API, and an optional RuTor HTML parser."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does raw HTTP response archiving work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every HTTP response is stored verbatim in a local SQLite WAL database using gzip-compressed SHA-256 content-addressed blobs alongside an append-only fetches table."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is torrent-search-agent different from Jackett or Prowlarr?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Jackett and Prowlarr run persistent .NET services ideal for private indexers and Sonarr/Radarr. torrent-search-agent is a lightweight stdlib CLI built for public indexes, local SQLite archiving, Transmission queue rotation, and AI agent workflows."
+      }
+    }
+  ]
+}
+  </script>
+  <style>
+    :root { --bg: #090d16; --card-bg: #0f172a; --card-alt: #131c31; --accent: #8b5cf6; --cyan: #38bdf8; --green: #22c55e; --border: #1e293b; --text: #e2e8f0; --muted: #94a3b8; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: rgba(9, 13, 22, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: #f8fafc; font-size: 16px; }
+    .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #1e1b4b; color: #c4b5fd; border: 1px solid rgba(139,92,246,0.45); font-family: ui-monospace, monospace; }
+    .top-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; gap: 28px; padding: 24px; }
+    .sidebar { position: sticky; top: 76px; align-self: start; background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px; max-height: calc(100vh - 100px); overflow-y: auto; }
+    .search-box { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: #090d16; color: var(--text); font-size: 13px; margin-bottom: 14px; }
+    .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 14px 0 6px; font-weight: 700; }
+    .sidebar a { display: block; padding: 5px 8px; border-radius: 7px; font-size: 13.5px; color: #cbd5e1; }
+    .sidebar a:hover, .sidebar a.active { background: #1e293b; color: #fff; text-decoration: none; }
+    main { min-width: 0; }
+    .banner-hero img { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--border); display: block; }
+    .hero { margin-top: 18px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.25; color: #f8fafc; }
+    h2 { margin: 34px 0 12px; font-size: 22px; color: #f8fafc; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    h3 { margin: 18px 0 8px; font-size: 17px; color: #f1f5f9; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 16px 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card strong { color: #f8fafc; display: block; margin-bottom: 4px; }
+    .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 14px 0; }
+    .shots img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); display: block; }
+    .code-wrap { position: relative; margin: 12px 0; }
+    pre { margin: 0; padding: 16px; border-radius: 10px; background: #060911; border: 1px solid var(--border); overflow-x: auto; font-size: 13px; color: #e2e8f0; }
+    code { font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; color: #c4b5fd; }
+    pre code { color: #e2e8f0; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; cursor: pointer; }
+    .copy-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th { background: var(--card-alt); color: #f8fafc; }
+    tr:last-child td { border-bottom: none; }
+    .notice { background: #14182b; border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 16px 0; color: #cbd5e1; font-size: 14px; }
+    footer { margin: 40px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+    .hidden { display: none !important; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .sidebar { position: static; max-height: none; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="favicon.svg" alt="" width="24" height="24">
+      <span>torrent-search-agent</span>
+      <span class="pill">v0.1.0</span>
+    </div>
+    <nav class="top-links">
+      <a href="multi-engine-search.html">Search Guide</a>
+      <a href="transmission-watchdog.html">Watchdog</a>
+      <a href="ai-agent-skills.html">AI Agents</a>
+      <a href="https://github.com/nsozturk/torrent-search-agent/releases">Releases</a>
+      <a href="https://github.com/nsozturk/torrent-search-agent">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <input class="search-box" id="navSearch" type="search" placeholder="Filter sections..." aria-label="Filter sections">
+      <div class="nav-group">Overview</div>
+      <a href="#overview">Introduction</a>
+      <a href="#whats-new">What's New (v0.1.0)</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#alternatives">Alternatives</a>
+      <div class="nav-group">Documentation</div>
+      <a href="#install">Installation</a>
+      <a href="#quick-start">Quick Start</a>
+      <a href="#cli-reference">CLI Reference</a>
+      <a href="#sqlite-schema">SQLite Archive Schema</a>
+      <a href="#ai-integration">AI Agent Integration</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+      <a href="#faq">FAQ</a>
+      <div class="nav-group">Deep-Dive Guides</div>
+      <a href="multi-engine-search.html">Multi-Engine Search</a>
+      <a href="transmission-watchdog.html">Transmission Watchdog</a>
+      <a href="ai-agent-skills.html">AI Agent Skills</a>
+    </aside>
+
+    <main>
+      <div class="banner-hero">
+        <img src="assets/banner.png" onerror="this.src='../assets/banner.png'" alt="torrent-search-agent banner" width="2560" height="720">
+      </div>
+
+      <section class="hero" id="overview">
+        <h1>torrent-search-agent — Multi-Engine BitTorrent Search CLI &amp; AI Agent Skill</h1>
+        <p>torrent-search-agent is a free, open-source, zero-dependency BitTorrent search CLI, tracker sync tool, Transmission queue watchdog, and AI agent skill for macOS, Linux, Windows.</p>
+        <div class="notice"><strong>Legal / Acceptable Use:</strong> Built strictly for lawful workflows — Linux distribution ISOs, open-source datasets, Creative Commons media, and public-domain archives.</div>
+      </section>
+
+      <section id="whats-new">
+        <h2>What's New (v0.1.0)</h2>
+        <div class="cards">
+          <div class="card"><strong>Zero External Dependencies</strong>100% Python 3.10+ standard library across all 3 CLI tools.</div>
+          <div class="card"><strong>4 Public Search Engines</strong>Knaben v2, ApiBay, Torrents-CSV, and optional RuTor HTML parsing.</div>
+          <div class="card"><strong>SQLite WAL Raw Archive</strong>Every HTTP payload is saved verbatim with gzip + SHA-256 deduplication.</div>
+          <div class="card"><strong>AI Agent Native</strong>Drop-in specs for Agent Skills, Claude Code, and OpenAI Codex.</div>
+        </div>
+        <p>See full notes and checksums on <a href="https://github.com/nsozturk/torrent-search-agent/releases">GitHub Releases</a> and <a href="https://github.com/nsozturk/torrent-search-agent/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+      </section>
+
+      <section id="screenshots">
+        <h2>Screenshots</h2>
+        <div class="shots">
+          <a href="assets/screenshots/01-cli-overview.png"><img src="assets/screenshots/01-cli-overview.png" alt="Real CLI output for torrent-search search --help" width="1280" height="720" loading="lazy"></a>
+          <a href="assets/screenshots/02-tests-and-watchdog.png"><img src="assets/screenshots/02-tests-and-watchdog.png" alt="Offline unit tests passing and torrent-watchdog CLI flags" width="1280" height="720" loading="lazy"></a>
+        </div>
+      </section>
+
+      <section id="how-it-works">
+        <h2>How It Works</h2>
+        <ol>
+          <li><strong>Query public engines:</strong> <code>torrent-search</code> fetches JSON/HTML from your chosen engines with clean timeouts and zero API keys.</li>
+          <li><strong>Archive verbatim:</strong> Raw bytes are SHA-256 hashed, gzip-compressed, and stored in <code>blobs</code> + append-only <code>fetches</code> (SQLite WAL).</li>
+          <li><strong>Filter &amp; deduplicate:</strong> Applies <code>--must</code> / <code>--reject</code> regexes, size and seeder thresholds, then deduplicates by 40-char uppercase infohash (highest seeders wins).</li>
+          <li><strong>Export safely:</strong> Optionally downloads <code>.torrent</code> files with bencode validation and an <code>itorrents.org</code> circuit breaker, falling back to tracker-enriched <code>.magnet.txt</code> files.</li>
+          <li><strong>Keep clients healthy:</strong> <code>torrent-trackers</code> refreshes tracker lists; <code>torrent-watchdog</code> sorts Transmission queues by seeder count and rotates stalled downloads.</li>
+        </ol>
+      </section>
+
+      <section id="alternatives">
+        <h2>Alternatives / Compared With</h2>
+        <table>
+          <thead><tr><th>Tool</th><th>Runtime</th><th>Setup</th><th>Best For</th></tr></thead>
+          <tbody>
+            <tr><td><strong>torrent-search-agent</strong></td><td>Python 3.10+ stdlib</td><td>One <code>pip install</code>, no daemon</td><td>CLI automation, SQLite archiving, AI agents, Transmission watchdog</td></tr>
+            <tr><td>Prowlarr / Jackett</td><td>.NET service</td><td>Daemon / Docker</td><td>*arr stacks (Sonarr/Radarr) and private indexers</td></tr>
+            <tr><td>qBittorrent search plugins</td><td>Embedded Python</td><td>Desktop GUI</td><td>Manual interactive searches inside qBittorrent</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="install">
+        <h2>Installation</h2>
+        <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>pip install git+https://github.com/nsozturk/torrent-search-agent.git</code></pre></div>
+        <p>Or run directly from a cloned checkout with zero installation:</p>
+        <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>git clone https://github.com/nsozturk/torrent-search-agent.git
+cd torrent-search-agent
+PYTHONPATH=src python3 -m torrent_search.cli --help</code></pre></div>
+      </section>
+
+      <section id="quick-start">
+        <h2>Quick Start</h2>
+        <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Single multi-engine search
+torrent-search search "Ubuntu 24.04 LTS desktop" --engines knaben,apibay,torrents-csv --min-seeders 2 --limit 10
+
+# Batch catalog search
+torrent-search batch examples/sample_catalog.json --db ./data/raw_isos.sqlite --out-dir ./out/isos --top 3
+
+# Sync public trackers locally
+torrent-trackers --list best --output ./data/trackers_best.txt
+
+# Inspect Transmission queue once
+torrent-watchdog --once --rpc-url http://127.0.0.1:9091/transmission/rpc</code></pre></div>
+      </section>
+
+      <section id="cli-reference">
+        <h2>CLI Reference</h2>
+        <table>
+          <thead><tr><th>Command</th><th>Key Flags</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>torrent-search search</code></td><td><code>--engines</code>, <code>--category</code>, <code>--must</code>, <code>--reject</code>, <code>--min-seeders</code>, <code>--min-mb</code>, <code>--limit</code>, <code>--db</code>, <code>--no-db</code>, <code>--out-dir</code>, <code>--magnets-only</code>, <code>--json</code></td><td>Search public indexes and optionally export results</td></tr>
+            <tr><td><code>torrent-search batch</code></td><td><code>--engines</code>, <code>--top</code>, <code>--min-seeders</code>, <code>--min-mb</code>, <code>--db</code>, <code>--out-dir</code>, <code>--json</code></td><td>Process a multi-query JSON catalog</td></tr>
+            <tr><td><code>torrent-trackers</code></td><td><code>--list all|best</code>, <code>--output</code>, <code>--transmission</code>, <code>--qbittorrent</code>, <code>--qb-ini</code>, <code>--magnet</code>, <code>--name</code></td><td>Sync <code>ngosang/trackerslist</code> &amp; enrich magnets</td></tr>
+            <tr><td><code>torrent-watchdog</code></td><td><code>--rpc-url</code>, <code>--interval</code>, <code>--min-kbps</code>, <code>--strikes</code>, <code>--min-queued</code>, <code>--log</code>, <code>--once</code></td><td>Sort Transmission queue &amp; rotate slow items</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sqlite-schema">
+        <h2>SQLite Archive Schema</h2>
+        <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS blobs (sha256 TEXT PRIMARY KEY, body BLOB NOT NULL, size INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS fetches (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, source TEXT NOT NULL, url TEXT NOT NULL, status INTEGER NOT NULL, sha256 TEXT NOT NULL);</code></pre></div>
+      </section>
+
+      <section id="ai-integration">
+        <h2>AI Agent Integration</h2>
+        <p>Drop the sanitized templates from <code>agents/</code> into your assistant:</p>
+        <table>
+          <thead><tr><th>Harness</th><th>Template</th><th>Target</th></tr></thead>
+          <tbody>
+            <tr><td>Agent Skill (Antigravity)</td><td><code>agents/skill/SKILL.md</code></td><td><code>~/.agents/skills/torrent-search/SKILL.md</code></td></tr>
+            <tr><td>Claude Code</td><td><code>agents/claude-code/torrent-search.md</code></td><td><code>~/.claude/agents/torrent-search.md</code></td></tr>
+            <tr><td>OpenAI Codex</td><td><code>agents/codex/torrent-search.toml</code></td><td><code>~/.codex/agents/torrent-search.toml</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <ul>
+          <li><strong>HTTP 409 from Transmission RPC:</strong> Normal CSRF protection; <code>torrent-watchdog</code> automatically captures <code>X-Transmission-Session-Id</code> and retries.</li>
+          <li><strong>Connection refused on port 9091:</strong> Enable Remote Access in Transmission settings or pass <code>--rpc-url</code> with your custom endpoint.</li>
+          <li><strong>Empty engine results:</strong> Public indexes occasionally rate-limit or time out; check raw HTTP statuses in your SQLite <code>fetches</code> table and fall back to the remaining engines.</li>
+          <li><strong><code>--transmission</code> skipped on Linux/Windows:</strong> macOS <code>defaults write</code> only applies on Darwin hosts; use <code>--qbittorrent</code> or the saved tracker list file on other platforms.</li>
+        </ul>
+      </section>
+
+      <section id="faq">
+        <h2>FAQ</h2>
+        <h3>Does torrent-search-agent require external Python packages or Docker?</h3>
+        <p>No. Core modules use only the Python 3.10+ standard library with zero external dependencies, no Docker daemon, and no API keys.</p>
+        <h3>Which public BitTorrent search engines are supported?</h3>
+        <p>Knaben v2 JSON API, ApiBay JSON API, Torrents-CSV JSON API, and an optional RuTor HTML parser.</p>
+        <h3>How does raw HTTP response archiving work?</h3>
+        <p>Every HTTP response is stored verbatim in a local SQLite WAL database using gzip-compressed SHA-256 content-addressed blobs alongside an append-only fetches table.</p>
+        <h3>How is torrent-search-agent different from Jackett or Prowlarr?</h3>
+        <p>Jackett and Prowlarr run persistent .NET services ideal for private indexers and Sonarr/Radarr. torrent-search-agent is a lightweight stdlib CLI built for public indexes, local SQLite archiving, Transmission queue rotation, and AI agent workflows.</p>
+      </section>
+
+      <footer>
+        MIT License · Copyright (c) 2026 nsozturk · <a href="llms.txt">llms.txt</a> · <a href="llms-full.txt">llms-full.txt</a> · <a href="sitemap.xml">sitemap.xml</a> · <a href="https://github.com/nsozturk/torrent-search-agent">GitHub</a>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const code = btn.nextElementSibling.innerText;
+        navigator.clipboard.writeText(code).then(() => {
+          const old = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => btn.textContent = old, 1400);
+        });
+      });
+    });
+    const search = document.getElementById('navSearch');
+    const links = Array.from(document.querySelectorAll('.sidebar a'));
+    search.addEventListener('input', () => {
+      const q = search.value.trim().toLowerCase();
+      links.forEach(a => a.classList.toggle('hidden', q && !a.textContent.toLowerCase().includes(q)));
+    });
+  </script>
+</body>
+</html>

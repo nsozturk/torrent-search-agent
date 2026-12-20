@@ -1,0 +1,30 @@
+# torrent-search-agent
+
+> torrent-search-agent is a free, open-source, zero-dependency BitTorrent search CLI, tracker sync tool, Transmission queue watchdog, and AI agent skill for macOS, Linux, Windows.
+
+`torrent-search-agent` runs on Python 3.10+ using only the standard library. It queries public BitTorrent indexes (Knaben v2, ApiBay, Torrents-CSV, and optionally RuTor), archives every raw HTTP response in a local SQLite WAL database with gzip/SHA-256 deduplication, syncs public trackers from `ngosang/trackerslist`, manages Transmission download queues, and ships ready-to-use agent definitions for Claude Code, OpenAI Codex, and Antigravity.
+
+## Install
+
+```bash
+pip install git+https://github.com/nsozturk/torrent-search-agent.git
+```
+
+## Quick Use
+
+```bash
+torrent-search search "Ubuntu 24.04 LTS desktop" --engines knaben,apibay,torrents-csv --min-seeders 2 --limit 10
+torrent-trackers --list best --output ./data/trackers_best.txt
+torrent-watchdog --once --rpc-url http://127.0.0.1:9091/transmission/rpc
+```
+
+## Documentation & Links
+
+- [Documentation Portal](https://nsozturk.github.io/torrent-search-agent/): Full explainer, CLI reference, FAQ, and guides
+- [Multi-Engine Search Guide](https://nsozturk.github.io/torrent-search-agent/multi-engine-search.html): Endpoints, regex filters, SQLite WAL archiving
+- [Transmission Watchdog Guide](https://nsozturk.github.io/torrent-search-agent/transmission-watchdog.html): Seeder sorting, stalled rotation, RPC 409 handshake
+- [AI Agent Skills Guide](https://nsozturk.github.io/torrent-search-agent/ai-agent-skills.html): Claude Code, Codex, and Antigravity integration
+- [AGENTS.md](https://github.com/nsozturk/torrent-search-agent/blob/main/AGENTS.md): Full coding-agent contract
+- [README.md](https://github.com/nsozturk/torrent-search-agent/blob/main/README.md): Short entry point and screenshots
+- [GitHub Releases](https://github.com/nsozturk/torrent-search-agent/releases): Release archives and SHA-256 checksums
+- [llms-full.txt](https://nsozturk.github.io/torrent-search-agent/llms-full.txt): Combined plain-markdown documentation

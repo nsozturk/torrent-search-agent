@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transmission Queue Watchdog & Public Tracker Sync CLI</title>
+  <meta name="description" content="Sort Transmission queues by tracker seeder count, rotate stalled downloads automatically, and sync ngosang/trackerslist to Transmission and qBittorrent.">
+  <link rel="canonical" href="https://nsozturk.github.io/torrent-search-agent/transmission-watchdog.html">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Transmission Queue Watchdog & Public Tracker Sync CLI">
+  <meta property="og:description" content="Sort Transmission queues by tracker seeder count, rotate stalled downloads automatically, and sync ngosang/trackerslist to Transmission and qBittorrent.">
+  <meta property="og:url" content="https://nsozturk.github.io/torrent-search-agent/transmission-watchdog.html">
+  <meta property="og:image" content="https://nsozturk.github.io/torrent-search-agent/assets/banner.png">
+  <meta property="og:image:width" content="2560">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://nsozturk.github.io/torrent-search-agent/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Transmission Queue Watchdog & Public Tracker Sync CLI",
+      "item": "https://nsozturk.github.io/torrent-search-agent/transmission-watchdog.html"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does torrent-watchdog stop automatically when everything finishes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Once all torrents reach 100% completion, torrent-watchdog logs completion and exits with code 0."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does torrent-trackers modify Transmission on Linux or Windows?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The --transmission flag runs macOS defaults write only on Darwin hosts and safely skips on Linux and Windows."
+      }
+    }
+  ]
+}
+  </script>
+  <style>
+    :root { --bg:#090d16; --card:#0f172a; --alt:#131c31; --border:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --cyan:#38bdf8; --accent:#8b5cf6; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; } a:hover { text-decoration:underline; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:12px 24px; background:rgba(9,13,22,.92); border-bottom:1px solid var(--border); position:sticky; top:0; }
+    header nav { display:flex; gap:14px; font-size:14px; flex-wrap:wrap; }
+    main { max-width:960px; margin:0 auto; padding:28px 24px 48px; }
+    .crumb { font-size:13px; color:var(--muted); margin-bottom:12px; }
+    h1 { font-size:30px; color:#f8fafc; margin:8px 0 12px; }
+    h2 { font-size:22px; color:#f8fafc; margin:28px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    h3 { font-size:17px; color:#f1f5f9; margin:16px 0 6px; }
+    pre { background:#060911; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; }
+    code { font-family:SFMono-Regular,Menlo,Monaco,Consolas,monospace; color:#c4b5fd; }
+    pre code { color:#e2e8f0; }
+    table { width:100%; border-collapse:collapse; margin:12px 0; background:var(--card); border:1px solid var(--border); }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); font-size:14px; }
+    th { background:var(--alt); color:#f8fafc; }
+    footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--border); font-size:13px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="./" style="color:#f8fafc;font-weight:800;">torrent-search-agent</a>
+    <nav>
+      <a href="./">Docs Home</a>
+      <a href="multi-engine-search.html">Multi-Engine BitTorrent Search CLI</a><a href="ai-agent-skills.html">AI Agent Skills for Claude Code, Codex</a>
+      <a href="https://github.com/nsozturk/torrent-search-agent">GitHub</a>
+    </nav>
+  </header>
+  <main>
+    <div class="crumb"><a href="./">Home</a> / Transmission Queue Watchdog & Public Tracker Sync CLI</div>
+    <h1>Transmission Queue Watchdog & Public Tracker Sync</h1>
+    <p>Keep download slots focused on healthy swarms and eliminate stalled active torrents without running Docker or external Python packages.</p>
+    
+<h2>How the Watchdog Protects Active Slots</h2>
+<ul>
+  <li><strong>Automatic RPC 409 handshake:</strong> Captures <code>X-Transmission-Session-Id</code> on HTTP <code>409</code> and retries seamlessly.</li>
+  <li><strong>Slow-download rotation:</strong> Active items below <code>--min-kbps</code> (default <code>100</code>) and under 85% progress for <code>--strikes</code> consecutive checks (default <code>2</code>) rotate to the bottom of the queue.</li>
+  <li><strong>Seeder-priority sorting:</strong> Waiting items are ordered by <code>(percentDone &gt;= 0.5, max_seeders, percentDone)</code> descending.</li>
+</ul>
+<pre><code># Single check
+torrent-watchdog --once --rpc-url http://127.0.0.1:9091/transmission/rpc
+
+# Continuous 3-minute loop
+torrent-watchdog --interval 180 --min-kbps 100 --strikes 2 --log ./logs/tx_watchdog.log
+
+# Sync public trackers (ngosang/trackerslist)
+torrent-trackers --list best --output ./data/trackers_best.txt --qbittorrent</code></pre>
+
+    <h2>FAQ</h2>
+    <h3>Does torrent-watchdog stop automatically when everything finishes?</h3><p>Yes. Once all torrents reach 100% completion, torrent-watchdog logs completion and exits with code 0.</p><h3>Does torrent-trackers modify Transmission on Linux or Windows?</h3><p>The --transmission flag runs macOS defaults write only on Darwin hosts and safely skips on Linux and Windows.</p>
+    <footer>MIT License · Copyright (c) 2026 nsozturk · <a href="./">Back to Documentation Home</a></footer>
+  </main>
+</body>
+</html>
