@@ -1,0 +1,30 @@
+[
+  {
+    "id": "01",
+    "name": "Ubuntu 24.04 LTS Desktop",
+    "queries": ["ubuntu 24.04 desktop amd64"],
+    "must": ["\\bubuntu\\b", "24\\.04", "desktop"],
+    "reject": ["\\bserver\\b", "\\barm64\\b"]
+  },
+  {
+    "id": "02",
+    "name": "Debian 12 Netinst",
+    "queries": ["debian 12 netinst amd64"],
+    "must": ["\\bdebian\\b", "\\b12\\b", "netinst"],
+    "reject": ["\\balpha\\b", "\\bbeta\\b"]
+  },
+  {
+    "id": "03",
+    "name": "Arch Linux ISO",
+    "queries": ["archlinux x86_64 iso"],
+    "must": ["arch\\s*linux", "x86_64"],
+    "reject": []
+  },
+  {
+    "id": "04",
+    "name": "Fedora Workstation Live",
+    "queries": ["fedora workstation live x86_64"],
+    "must": ["\\bfedora\\b", "workstation"],
+    "reject": ["\\bserver\\b", "\\baarch64\\b"]
+  }
+]
